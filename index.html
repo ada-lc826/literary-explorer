@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>伦敦文学探店</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f4efe6;
+        --surface:#fffdf7;
+        --surface-2:#ece5d5;
+        --ink:#22302a;
+        --ink-soft:#4c5a52;
+        --line:#d8cfba;
+        --green:#1e5240;
+        --green-deep:#14382c;
+        --green-ink:#eaf3ee;
+        --oxblood:#8c3a2b;
+        --gold:#a97b1f;
+        --chip-bg:#fffdf7;
+        --shadow:0 10px 28px rgba(34,48,42,.10);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#121714;
+          --surface:#1c2420;
+          --surface-2:#232d28;
+          --ink:#ece7da;
+          --ink-soft:#b3bcb4;
+          --line:#39443d;
+          --green:#2c6a54;
+          --green-deep:#0f2a20;
+          --green-ink:#eaf3ee;
+          --oxblood:#d08a76;
+          --gold:#d3ab55;
+          --chip-bg:#1c2420;
+          --shadow:0 10px 28px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        font-size:16px;line-height:1.65;
+      }
+      h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC",serif}
+      a{color:var(--green)}
+      @media (prefers-color-scheme: dark){ a{color:#8fd0b4} }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      .wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+
+      /* ---------- intro ---------- */
+      .intro{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:30px 0 8px}
+      .intro h1{font-size:clamp(30px,4.6vw,44px);line-height:1.25;margin:0 0 12px;font-weight:900}
+      .intro p.lede{margin:0 0 14px;color:var(--ink-soft);font-size:17px}
+      .datanote{
+        border:1.5px solid var(--oxblood);color:var(--oxblood);
+        background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;
+      }
+      @media (prefers-color-scheme: dark){ .datanote{color:#e5a08c} }
+      .intro figure{margin:0}
+      .intro figure img{width:100%;height:100%;max-height:340px;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow);display:block}
+      .intro figcaption{font-size:13px;color:var(--ink-soft);margin-top:8px}
+      .quickstats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+      .quickstats span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+
+      /* ---------- picker ---------- */
+      .picker{
+        margin-top:26px;background:var(--green-deep);color:var(--green-ink);
+        border-radius:18px;padding:24px 22px;box-shadow:var(--shadow);
+      }
+      .picker h2{margin:0 0 6px;font-size:24px;color:#fff}
+      .picker p.sub{margin:0 0 18px;color:#cfe3d8;font-size:15px}
+      .picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      .picker label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:6px;color:#cfe3d8}
+      .picker select{
+        width:100%;padding:9px 10px;border-radius:9px;border:1px solid #3d6a58;
+        background:#1d4636;color:#fff;font-size:15px;font-family:inherit;
+      }
+      .picker .go{
+        margin-top:16px;background:#e9b949;color:#221a05;border:none;border-radius:10px;
+        font-size:16px;font-weight:700;padding:12px 26px;cursor:pointer;font-family:inherit;min-height:48px;
+      }
+      .picker .go:hover{background:#f2c95e}
+      .rec-results{margin-top:18px;display:none;grid-template-columns:repeat(3,1fr);gap:12px}
+      .rec-results.show{display:grid}
+      .rec-card{background:#fdfbf4;color:#22302a;border-radius:12px;padding:16px}
+      .rec-card .rank{font-size:12px;font-weight:700;color:#8c3a2b;letter-spacing:.06em}
+      .rec-card h3{margin:4px 0 6px;font-size:18px;line-height:1.4}
+      .rec-card p{margin:0 0 8px;font-size:14px;color:#4c5a52}
+      .rec-card .why{font-size:14px;color:#22302a;background:#f0e9d6;border-radius:8px;padding:8px 10px}
+      .rec-card a{font-weight:700;font-size:14px}
+
+      /* ---------- filters ---------- */
+      .filters{
+        position:sticky;top:0;z-index:20;background:var(--bg);
+        padding:18px 0 12px;margin-top:10px;border-bottom:1px solid var(--line);
+      }
+      .filters h2{font-size:22px;margin:0 0 4px}
+      .countline{font-size:15px;color:var(--ink-soft);margin:0 0 12px}
+      .countline strong{color:var(--oxblood);font-size:19px}
+      .fgroup{margin-bottom:10px}
+      .fgroup .flabel{font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+      .chips{display:flex;flex-wrap:wrap;gap:8px}
+      .chip{
+        border:1.5px solid var(--line);background:var(--chip-bg);color:var(--ink);
+        border-radius:999px;padding:7px 15px;font-size:14.5px;cursor:pointer;font-family:inherit;min-height:38px;
+      }
+      .chip:hover{border-color:var(--green)}
+      .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+      .searchrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+      .searchrow input[type="search"]{
+        flex:1 1 220px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);
+        background:var(--surface);color:var(--ink);font-size:15px;font-family:inherit;
+      }
+      .searchrow select{
+        padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);
+        background:var(--surface);color:var(--ink);font-size:15px;font-family:inherit;
+      }
+      .resetbtn{
+        border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);
+        border-radius:10px;padding:8px 16px;font-size:14.5px;cursor:pointer;font-family:inherit;min-height:38px;
+      }
+
+      /* ---------- cards ---------- */
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:22px}
+      .card{
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);
+      }
+      .card img{width:100%;height:185px;object-fit:cover;display:block}
+      .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+      .badges{display:flex;flex-wrap:wrap;gap:6px}
+      .badge{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface-2);color:var(--ink)}
+      .badge.kind{background:var(--green);color:#fff}
+      .badge.free{background:#dcefe2;color:#14532d}
+      @media (prefers-color-scheme: dark){ .badge.free{background:#1d3a2a;color:#9fe0bb} }
+      .badge.paid{background:#f6e3c8;color:#7a4a08}
+      @media (prefers-color-scheme: dark){ .badge.paid{background:#3d2f14;color:#eec987} }
+      .badge.tbc{background:#f3d9d2;color:#8c3a2b}
+      @media (prefers-color-scheme: dark){ .badge.tbc{background:#40241d;color:#edae9c} }
+      .card h3{margin:2px 0 0;font-size:20px;line-height:1.4}
+      .card h3 .en{font-family:"Noto Serif SC",serif}
+      .meta{font-size:14.5px;color:var(--ink-soft)}
+      .meta b{color:var(--ink)}
+      .when{font-size:15.5px;font-weight:700;color:var(--oxblood)}
+      @media (prefers-color-scheme: dark){ .when{color:#e5a08c} }
+      .desc{font-size:15px;margin:0}
+      .bestfor{font-size:14.5px;margin:0}
+      .bestfor b{color:var(--green)}
+      @media (prefers-color-scheme: dark){ .bestfor b{color:#8fd0b4} }
+      .whybox{
+        margin-top:auto;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14.5px;
+      }
+      .whybox .wt{font-weight:700;font-size:13px;color:var(--oxblood);display:block;margin-bottom:2px}
+      @media (prefers-color-scheme: dark){ .whybox .wt{color:#e5a08c} }
+      .note-inline{font-size:13.5px;color:var(--oxblood);font-weight:500}
+      @media (prefers-color-scheme: dark){ .note-inline{color:#e5a08c} }
+      .addr{font-size:13.5px;color:var(--ink-soft);word-break:break-word}
+      .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+      .btn{
+        display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:9px;
+        font-size:14.5px;font-weight:700;text-decoration:none;border:1.5px solid var(--green);
+      }
+      .btn.map{background:var(--green);color:#fff}
+      .btn.src{background:transparent;color:var(--green)}
+      @media (prefers-color-scheme: dark){ .btn.src{color:#8fd0b4;border-color:#8fd0b4} }
+      .empty{
+        display:none;text-align:center;padding:44px 20px;color:var(--ink-soft);
+        border:1.5px dashed var(--line);border-radius:var(--radius);margin-top:22px;font-size:16px;
+      }
+      .empty.show{display:block}
+
+      /* ---------- footnotes ---------- */
+      .notes{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      .note-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+      .note-card h2{font-size:19px;margin:0 0 8px}
+      .note-card p{margin:0 0 8px;font-size:14.5px;color:var(--ink-soft)}
+      .note-card p:last-child{margin-bottom:0}
+      footer{margin-top:34px;font-size:13.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px}
+
+      @media (max-width:860px){
+        .intro{grid-template-columns:1fr;padding-top:20px}
+        .intro figure img{max-height:230px}
+        .picker-grid{grid-template-columns:1fr 1fr}
+        .rec-results{grid-template-columns:1fr}
+        .notes{grid-template-columns:1fr}
+        .grid{grid-template-columns:1fr}
+        .filters{position:static}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- 介绍 -->
+      <section class="intro">
+        <div>
+          <h1>在伦敦，沿着书页散步</h1>
+          <p class="lede">为 IC Book Club 的日常阅读之外准备的一份探店清单：10 家值得专程去的伦敦书店，加上 2026 年 12 月到 2027 年 1 月已核实的文学活动。用下面的筛选和「为我推荐」，按区域、类型、预算和时间挑出下一次出门的目的地。</p>
+          <p class="datanote">数据截至 2026-12-06，出行前请在原链接确认时间、票价和名额。</p>
+          <div class="quickstats">
+            <span>书店 10 家</span><span>活动 11 场</span><span>覆盖 12 月 · 1 月</span><span>全部附来源链接</span>
+          </div>
+        </div>
+        <figure>
+          <img src="data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>" alt="Daunt Books Marylebone 店内的橡木回廊与书架" />
+          <figcaption>Daunt Books，Marylebone —— 1910 年代的橡木回廊，按国家陈列图书。</figcaption>
+        </figure>
+      </section>
+
+      <!-- 为我推荐 -->
+      <section class="picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">为我推荐</h2>
+        <p class="sub">选四项，立刻从全部书店和活动里挑出最合你当下心意的 3 个，并说明为什么适合你。</p>
+        <div class="picker-grid">
+          <div>
+            <label for="p-type">这次想做什么</label>
+            <select id="p-type">
+              <option value="any">都可以，帮我挑</option>
+              <option value="shop">逛书店探店</option>
+              <option value="club">参加读书会</option>
+              <option value="talk">听作者对谈</option>
+              <option value="poetry">诗歌现场</option>
+              <option value="exhibition">看展览</option>
+              <option value="launch">新书发布</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-area">想去哪个区域</label>
+            <select id="p-area">
+              <option value="any">都可以</option>
+              <option value="central">市中心</option>
+              <option value="bloomsbury">Bloomsbury</option>
+              <option value="kingsx">King's Cross</option>
+              <option value="marylebone">Marylebone</option>
+              <option value="islington">Islington</option>
+              <option value="southbank">Southbank</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-budget">预算</label>
+            <select id="p-budget">
+              <option value="any">都可以</option>
+              <option value="free">免费优先</option>
+              <option value="paid">付费也可以</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-time">时间</label>
+            <select id="p-time">
+              <option value="any">都可以</option>
+              <option value="week">本周内（12月7–13日）</option>
+              <option value="weekend">周末</option>
+              <option value="evening">晚间（17:00 后）</option>
+              <option value="jan">2027 年 1 月</option>
+            </select>
+          </div>
+        </div>
+        <button class="go" id="p-go" type="button">给我推荐</button>
+        <div class="rec-results" id="rec-results" aria-live="polite"></div>
+      </section>
+
+      <!-- 筛选 -->
+      <section class="filters" aria-labelledby="filter-title">
+        <h2 id="filter-title">全部书店与活动</h2>
+        <p class="countline" id="countline" aria-live="polite"></p>
+
+        <div class="fgroup">
+          <div class="flabel">类别</div>
+          <div class="chips" data-group="kind">
+            <button class="chip" type="button" data-value="all" aria-pressed="true">全部</button>
+            <button class="chip" type="button" data-value="shop" aria-pressed="false">书店</button>
+            <button class="chip" type="button" data-value="event" aria-pressed="false">活动</button>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">区域</div>
+          <div class="chips" data-group="area">
+            <button class="chip" type="button" data-value="all" aria-pressed="true">全部区域</button>
+            <button class="chip" type="button" data-value="central" aria-pressed="false">市中心</button>
+            <button class="chip" type="button" data-value="bloomsbury" aria-pressed="false">Bloomsbury</button>
+            <button class="chip" type="button" data-value="kingsx" aria-pressed="false">King's Cross</button>
+            <button class="chip" type="button" data-value="marylebone" aria-pressed="false">Marylebone</button>
+            <button class="chip" type="button" data-value="islington" aria-pressed="false">Islington</button>
+            <button class="chip" type="button" data-value="southbank" aria-pressed="false">Southbank</button>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">类型</div>
+          <div class="chips" data-group="type">
+            <button class="chip" type="button" data-value="all" aria-pressed="true">全部类型</button>
+            <button class="chip" type="button" data-value="shop" aria-pressed="false">书店探访</button>
+            <button class="chip" type="button" data-value="club" aria-pressed="false">读书会</button>
+            <button class="chip" type="button" data-value="talk" aria-pressed="false">作者对谈</button>
+            <button class="chip" type="button" data-value="poetry" aria-pressed="false">诗歌</button>
+            <button class="chip" type="button" data-value="exhibition" aria-pressed="false">展览</button>
+            <button class="chip" type="button" data-value="launch" aria-pressed="false">新书发布</button>
+            <button class="chip" type="button" data-value="shopping" aria-pressed="false">购物之夜</button>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">预算</div>
+          <div class="chips" data-group="budget">
+            <button class="chip" type="button" data-value="all" aria-pressed="true">全部</button>
+            <button class="chip" type="button" data-value="free" aria-pressed="false">免费</button>
+            <button class="chip" type="button" data-value="paid" aria-pressed="false">付费</button>
+            <button class="chip" type="button" data-value="tbc" aria-pressed="false">票价待确认</button>
+          </div>
+        </div>
+
+        <div class="fgroup">
+          <div class="flabel">时间</div>
+          <div class="chips" data-group="time">
+            <button class="chip" type="button" data-value="all" aria-pressed="true">全部时间</button>
+            <button class="chip" type="button" data-value="week" aria-pressed="false">本周内（12月7–13日）</button>
+            <button class="chip" type="button" data-value="weekend" aria-pressed="false">周末</button>
+            <button class="chip" type="button" data-value="evening" aria-pressed="false">晚间</button>
+            <button class="chip" type="button" data-value="jan" aria-pressed="false">2027 年 1 月</button>
+          </div>
+        </div>
+
+        <div class="searchrow">
+          <input type="search" id="q" placeholder="搜索店名、活动名或地点，如 Christie、Poetry、Bloomsbury…" aria-label="搜索" />
+          <select id="sort" aria-label="排序">
+            <option value="smart">排序：推荐顺序</option>
+            <option value="date">排序：活动日期由近到远</option>
+            <option value="name">排序：名称 A–Z</option>
+          </select>
+          <button class="resetbtn" id="reset" type="button">清除全部筛选</button>
+        </div>
+      </section>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">没有符合当前筛选的结果。试试放宽区域、预算或时间条件。</div>
+
+      <!-- 说明 -->
+      <section class="notes">
+        <div class="note-card">
+          <h2>关于文学节</h2>
+          <p>London Literature Festival 2026 已于 2026 年 11 月 1 日结束，本清单未收录；下一届大型文学节的日期尚未确认，不在此列表中。想追大型文学节，可以留意 Southbank Centre 后续公布。</p>
+          <p>The TLS at 125（2027 年 1 月 30 日，Southbank Centre）的票价与具体时间请以 Southbank Centre 页面为准，卡片上已标注「待确认」。</p>
+        </div>
+        <div class="note-card">
+          <h2>使用小提示</h2>
+          <p>书店均为随时可去，时间筛选对书店默认通过；圣诞季营业时间可能有变，去之前建议看一眼地图页面的营业信息。</p>
+          <p>Persephone Books 的伦敦新店（1 Scala St）于 2026 年 11 月 4 日开业；旧址 Lamb's Conduit Street 店已关闭，不要跑错。</p>
+          <p>Agatha Christie 展览期间，British Library 的 St Pancras 馆于 12 月 12–13 日闭馆，安排行程时请避开这两天。</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>数据截至 2026-12-06，出行前请在原链接确认时间、票价和名额。本页所有活动均附来源链接；票价标注「待确认」表示来源页面未给出明确价格，请勿以本页为准购票。</p>
+      </footer>
+    </main>
+
+    <script>
+    (function(){
+      "use strict";
+      var MAPS = "https://www.google.com/maps/search/?api=1&query=";
+      function maps(q){ return MAPS + encodeURIComponent(q); }
+
+      var TYPE_LABEL = { shop:"书店探访", club:"读书会", talk:"作者对谈", poetry:"诗歌", exhibition:"展览", launch:"新书发布", shopping:"购物之夜" };
+      var AREA_LABEL = { central:"市中心", bloomsbury:"Bloomsbury", kingsx:"King's Cross", marylebone:"Marylebone", islington:"Islington", southbank:"Southbank" };
+
+      var ITEMS = [
+        /* ---------------- 书店 ---------------- */
+        { kind:"shop", name:"Daunt Books", area:"marylebone", areaNote:"Marylebone", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Daunt Books 店内橡木回廊",
+          desc:"1910 年代爱德华式书店建筑，1912 年的橡木回廊环绕中庭，最出名的是图书按国家陈列——想读哪个国家，先走到那一面墙。",
+          best:"按国家选书、旅行文学、拍照与慢慢逛", when:"随时可去",
+          why:"读书会选书常常卡在「下一本读哪国文学」，这里的陈列方式本身就是一份现成的选书单。",
+          address:"83-84 Marylebone High St, London W1U 4QW", mapq:"Daunt Books, 83-84 Marylebone High St, London W1U 4QW", sort:101 },
+        { kind:"shop", name:"Foyles", area:"central", areaNote:"Charing Cross Road", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Foyles Charing Cross Road 店内多层书架",
+          desc:"查令十字路上的老牌大型书店，藏书量极大，多层空间加店内咖啡，适合一头扎进去待一下午。",
+          best:"一次买齐、冷门书与学术书、逛累了喝咖啡", when:"随时可去",
+          why:"读书会书单里的小众书目，在这里找到的概率最高；找不到的那本，还可以在咖啡区当场讨论替代书目。",
+          address:"107 Charing Cross Rd, London WC2H 0DT", mapq:"Foyles, 107 Charing Cross Rd, London WC2H 0DT", sort:102 },
+        { kind:"shop", name:"Hatchards", area:"central", areaNote:"Piccadilly", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Hatchards Piccadilly 店面",
+          desc:"1797 年开业，伦敦最古老的书店。店内常有签名版图书，气氛古典安静，是 Piccadilly 一带最值得停留的一站。",
+          best:"签名版、送礼选书、文学与传记", when:"随时可去",
+          why:"给读书会伙伴挑圣诞礼物，这里最稳妥：签名版自带话题，下一期聚会就从这本书聊起。",
+          address:"187 Piccadilly, London W1J 9LE", mapq:"Hatchards, 187 Piccadilly, London W1J 9LE", sort:103 },
+        { kind:"shop", name:"Waterstones Piccadilly", area:"central", areaNote:"Piccadilly", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Waterstones Piccadilly 店内",
+          desc:"号称欧洲最大的书店，多层空间、新书陈列强，圣诞季的主题桌往往是当月最值得看的选书风向标。",
+          best:"新书与畅销书、圣诞选书、大而全的漫游", when:"随时可去",
+          why:"想快速摸清「这个月大家都在读什么」，看它的主题陈列桌比刷榜单更快，适合给读书会找下一本共读。",
+          address:"203-206 Piccadilly, London W1J 9HD", mapq:"Waterstones Piccadilly, 203-206 Piccadilly, London W1J 9HD", sort:104 },
+        { kind:"shop", name:"London Review Bookshop", area:"bloomsbury", areaNote:"Bloomsbury · 近大英博物馆", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"London Review Bookshop 店面",
+          desc:"《伦敦书评》旗下的书店，离大英博物馆几步路。选书偏文学与思想类，店内活动频繁，是这份清单里活动最密的一家。",
+          best:"作者对谈、文学与非虚构选书、博物馆顺路一站", when:"随时可去",
+          why:"本清单里 1 月的两场付费对谈都在这里；先来逛一次店，顺便把活动氛围摸熟，读书会外活动的首选据点。",
+          address:"14 Bury Place, London WC1A 2JL", mapq:"London Review Bookshop, 14 Bury Place, London WC1A 2JL", sort:105 },
+        { kind:"shop", name:"Persephone Books", area:"central", areaNote:"Fitzrovia · 2026 年 11 月 4 日新店开业", types:["shop"], budget:"free", price:"进店免费",
+          img:"", imgAlt:"",
+          desc:"专门重印被忽视的女性写作（多为 20 世纪作品），标志性的灰色书脊加花纹衬页，辨识度极高。这是 2026 年 11 月 4 日刚开业的伦敦新店。",
+          best:"女性写作、被埋没的经典、精美装帧收藏", when:"随时可去",
+          why:"读书会如果想排一期「被遗忘的女作家」专题，这里一整面墙都是现成书单。注意旧址 Lamb's Conduit Street 店已关闭，别跑错。",
+          address:"1 Scala St, London W1T 2HL", mapq:"Persephone Books, 1 Scala St, London W1T 2HL", sort:106 },
+        { kind:"shop", name:"Stanfords", area:"central", areaNote:"Covent Garden", types:["shop"], budget:"free", price:"进店免费",
+          img:"", imgAlt:"",
+          desc:"地图与旅行写作的专门店，从各国地图、旅行指南到游记文学一应俱全，是计划下一次旅行前最值得来的一站。",
+          best:"地图、旅行写作、为旅途选一本当地文学", when:"随时可去",
+          why:"读书会读完一本异国小说，常会想「真想去看看」——这里能把那股冲动直接变成路线和下一本游记。",
+          address:"7 Mercer Walk, Covent Garden, London WC2H 9FA", mapq:"Stanfords, 7 Mercer Walk, Covent Garden, London WC2H 9FA", sort:107 },
+        { kind:"shop", name:"BookBar", area:"islington", areaNote:"Islington", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"BookBar Islington 店面与户外座位",
+          desc:"书店加葡萄酒吧的组合，白天逛书、晚上喝一杯。常办读书会和作者活动，社交氛围是这份清单里最强的。",
+          best:"读书会氛围、作者活动、和朋友小聚", when:"随时可去",
+          why:"12 月 8 日 Dolly Alderton 的《傲慢与偏见》庆祝活动就在这里；先来感受一次「边喝边聊书」的节奏，很对 IC Book Club 的胃口。",
+          address:"166 Blackstock Rd, London N5 1HA", mapq:"BookBar, 166 Blackstock Rd, London N5 1HA", sort:108 },
+        { kind:"shop", name:"Housmans", area:"kingsx", areaNote:"King's Cross", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Housmans 书店黄色招牌店面",
+          desc:"1945 年开业至今的激进书店（radical bookshop），选书偏社会议题、政治与独立出版，是 King's Cross 一带最有个性的小店。",
+          best:"社会议题、独立出版与小志、换个视角选书", when:"随时可去",
+          why:"如果读书会想跳出纯文学，排一本非虚构或社会议题作品，这里的选书视角是连锁书店给不了的。",
+          address:"5 Caledonian Rd, London N1 9DX", mapq:"Housmans Bookshop, 5 Caledonian Rd, London N1 9DX", sort:109 },
+        { kind:"shop", name:"Word on the Water", area:"kingsx", areaNote:"King's Cross · 摄政运河", types:["shop"], budget:"free", price:"进店免费",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Word on the Water 漂浮书船",
+          desc:"停在摄政运河边的一艘书船，二手书为主，甲板上常有小摆设和现场音乐，是伦敦最有画面感的买书方式。",
+          best:"淘二手书、运河散步、周末慢逛", when:"随时可去",
+          why:"二手书堆里淘到绝版书的快乐，特别适合带回读书会当「盲选下一本」的素材；和 Housmans 在同一片区，可以连着逛。",
+          address:"Regent's Canal Towpath, King's Cross, London N1C 4LW", mapq:"Word on the Water, Regent's Canal Towpath, King's Cross, London N1C 4LW", sort:110 },
+
+        /* ---------------- 活动 ---------------- */
+        { kind:"event", name:"My Body My Book Club: The Girl With the Louding Voice", area:"central", areaNote:"St James's", types:["club"], budget:"tbc", price:"票价见来源链接",
+          img:"", imgAlt:"",
+          desc:"围绕 Abi Daré 小说《The Girl With the Louding Voice》的读书会，在伦敦图书馆（The London Library）举行。",
+          best:"想体验伦敦本地读书会氛围的人", when:"12月7日（周一）18:30",
+          why:"这正是读书会本会：同一本书、一群人、一个晚上。和 IC Book Club 的形式最接近，适合去取经也适合单纯享受讨论。",
+          venue:"London Library", address:"London Library, London", mapq:"The London Library, London",
+          source:"https://culturvultur.com/books-and-ideas", sourceLabel:"Culturvultur · Books and Ideas", sort:20261207, timeTags:["week","evening"] },
+        { kind:"event", name:"Top Ten Christie Killings... In Reverse Order", area:"kingsx", areaNote:"Euston Road", types:["talk"], budget:"tbc", price:"票价见来源链接",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"British Library 红砖建筑与广场",
+          desc:"在大英图书馆聊阿加莎·克里斯蒂：把她笔下最著名的十次「谋杀」倒序盘点，推理迷的专场。",
+          best:"克里斯蒂与推理小说爱好者", when:"12月7日（周一）19:00",
+          why:"如果读书会排过克里斯蒂，这一场就是天然的番外篇；没排过，也可以先来探探推理题材在伦敦的热度。",
+          venue:"British Library", address:"96 Euston Rd, London NW1 2DB", mapq:"British Library, 96 Euston Rd, London NW1 2DB",
+          source:"https://events.bl.uk/", sourceLabel:"British Library Events", sort:20261207, timeTags:["week","evening"] },
+        { kind:"event", name:"Agatha Christie: A World of Mystery", area:"kingsx", areaNote:"Euston Road", types:["exhibition"], budget:"paid", price:"非高峰 £20 起 · 高峰 £25 · 有优惠票",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"British Library 红砖建筑与广场",
+          desc:"克里斯蒂大型展览，展期从 2026 年 10 月 30 日到 2027 年 6 月 20 日，时间灵活，不必赶场次。",
+          best:"想从容看展、搭配推理主题阅读的人", when:"展期至 2027年6月20日",
+          why:"展览加共读是最稳的组合：读书会如果排一本克里斯蒂，可以把看展安排在讨论前后，话题会多很多。",
+          venue:"British Library", address:"96 Euston Rd, London NW1 2DB", mapq:"British Library, 96 Euston Rd, London NW1 2DB",
+          source:"https://events.bl.uk/exhibitions/agathachristie", sourceLabel:"British Library · Agatha Christie 展览页",
+          note:"注意：St Pancras 馆 12 月 12–13 日闭馆，请避开这两天。", sort:20261208, timeTags:["week","weekend","jan"] },
+        { kind:"event", name:"Christmas Late Shopping", area:"bloomsbury", areaNote:"Bloomsbury", types:["shopping","shop"], budget:"free", price:"免费 · 需预约 · 全场图书 9 折",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"London Review Bookshop 店面",
+          desc:"London Review Bookshop 的圣诞夜购：12 月 8 日、15 日、22 日三个周二晚上延长营业，全场图书 10% off，必须提前预约。",
+          best:"圣诞选书、给读书会伙伴挑礼物", when:"12月8日 / 15日 / 22日（周二）18:00–20:00",
+          why:"免费、打折、还是在最值得逛的文学书店过夜晚——给读书会伙伴挑圣诞书礼，这是本月性价比最高的一晚。",
+          venue:"London Review Bookshop", address:"14 Bury Place, London WC1A 2JL", mapq:"London Review Bookshop, 14 Bury Place, London WC1A 2JL",
+          source:"https://www.bloomsburylondon.com/events/christmas-late-shopping-at-the-london-review-bookshop-2026-12-02", sourceLabel:"Bloomsbury London · 活动页",
+          note:"Booking essential：名额需提前预订。", sort:20261208, timeTags:["week","evening"] },
+        { kind:"event", name:"A Celebration of Pride and Prejudice with Dolly Alderton", area:"islington", areaNote:"Islington", types:["talk"], budget:"tbc", price:"票价见来源链接",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"BookBar Islington 店面",
+          desc:"Dolly Alderton 做客 BookBar，一起庆祝《傲慢与偏见》——经典重读加当代作家的视角，在书店酒吧里聊简·奥斯汀。",
+          best:"奥斯汀与经典重读爱好者", when:"12月8日 19:15",
+          why:"《傲慢与偏见》是读书会最稳的经典选题之一；听当代作家拆解它，比自己重读一遍更容易聊出新东西。",
+          venue:"BookBar", address:"166 Blackstock Rd, London N5 1HA", mapq:"BookBar, 166 Blackstock Rd, London N5 1HA",
+          source:"https://culturvultur.com/books-and-ideas", sourceLabel:"Culturvultur · Books and Ideas", sort:20261208, timeTags:["week","evening"] },
+        { kind:"event", name:"'Like' by Héloïse de Satgé — Book Launch", area:"central", areaNote:"Covent Garden", types:["launch","poetry"], budget:"tbc", price:"票价见来源链接",
+          img:"", imgAlt:"",
+          desc:"Héloïse de Satgé 新书《Like》发布活动，在诗歌协会的 The Poetry Café 举行，周六晚场。",
+          best:"想接触伦敦当代诗歌现场的人", when:"12月12日（周六）18:30–21:00",
+          why:"新书发布是离作者最近的活动形式；如果读书会想试一期诗歌主题，这是门槛最低的入门场。",
+          venue:"The Poetry Café", address:"22 Betterton St, London WC2H 9BX", mapq:"The Poetry Café, 22 Betterton St, London WC2H 9BX",
+          source:"https://poetrysociety.org.uk/event/alysonsep19/", sourceLabel:"The Poetry Society · 活动页", sort:20261212, timeTags:["week","weekend","evening"] },
+        { kind:"event", name:"Poetry Unplugged: Open Mic", area:"central", areaNote:"Covent Garden", types:["poetry"], budget:"tbc", price:"票价见来源链接",
+          img:"", imgAlt:"",
+          desc:"The Poetry Café 的开放麦诗歌夜：谁都可以上台读自己的诗，也可以只坐在台下听。",
+          best:"诗歌初体验、想感受现场朗诵的人", when:"12月15日（周二）19:30",
+          why:"读书会读诗容易停在纸面，开放麦能让你听见诗被读出来的样子；听完这一场，再选诗歌书单会完全不一样。",
+          venue:"The Poetry Café", address:"22 Betterton St, London WC2H 9BX", mapq:"The Poetry Café, 22 Betterton St, London WC2H 9BX",
+          source:"https://poetrysociety.org.uk/event/alysonsep19/", sourceLabel:"The Poetry Society · 活动页", sort:20261215, timeTags:["evening"] },
+        { kind:"event", name:"Sam Johnson-Schlee & Phineas Harper: Hot House", area:"bloomsbury", areaNote:"Bloomsbury", types:["talk"], budget:"paid", price:"£10",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"London Review Bookshop 店面",
+          desc:"Sam Johnson-Schlee 与 Phineas Harper 在 London Review Bookshop 对谈新书《Hot House》，1 月中旬的晚间场。",
+          best:"对谈爱好者、非虚构读者", when:"2027年1月14日（周四）19:00",
+          why:"LRB 的对谈是伦敦文学圈的日常水准线；新年第一场活动选这里，等于给 1 月的阅读定个调。",
+          venue:"London Review Bookshop", address:"14 Bury Place, London WC1A 2JL", mapq:"London Review Bookshop, 14 Bury Place, London WC1A 2JL",
+          source:"https://www.londonreviewbookshop.co.uk/collections/christmas-2026", sourceLabel:"London Review Bookshop · 活动集合页", sort:20270114, timeTags:["jan","evening"] },
+        { kind:"event", name:"Sylvia Legris & Richard Scott: Sleep Gate", area:"bloomsbury", areaNote:"Bloomsbury", types:["poetry","talk"], budget:"paid", price:"£10",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"London Review Bookshop 店面",
+          desc:"诗人 Sylvia Legris 与 Richard Scott 围绕《Sleep Gate》在 London Review Bookshop 的诗歌对谈。",
+          best:"诗歌读者、想深入当代诗的人", when:"2027年1月20日（周三）19:00",
+          why:"12 月在 Poetry Café 听开放麦，1 月来这里听成名诗人对谈，正好是一条由浅入深的诗歌路线。",
+          venue:"London Review Bookshop", address:"14 Bury Place, London WC1A 2JL", mapq:"London Review Bookshop, 14 Bury Place, London WC1A 2JL",
+          source:"https://www.londonreviewbookshop.co.uk/collections/christmas-2026", sourceLabel:"London Review Bookshop · 活动集合页", sort:20270120, timeTags:["jan","evening"] },
+        { kind:"event", name:"Out-Spoken: January", area:"southbank", areaNote:"Southbank", types:["poetry"], budget:"paid", price:"£17–£21",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Southbank Centre · Royal Festival Hall 夜景",
+          desc:"伦敦最有名的诗歌现场之一：Rachel Long、Hanan Issa、Bradley Taylor 朗诵诗歌，Luke Kennard 带来散文，Joelle Taylor 主持。",
+          best:"想看一场「正式演出级」诗歌夜的人", when:"2027年1月28日（周四）19:45",
+          why:"如果这个冬天只看一场诗歌演出，就看这场：阵容是当下伦敦诗坛的一线，读书会聊起当代诗时这是共同谈资。",
+          venue:"Purcell Room, Southbank Centre", address:"Southbank Centre, London SE1 8XX", mapq:"Purcell Room, Southbank Centre, London SE1 8XX",
+          source:"https://www.southbankcentre.co.uk/whats-on/out-spoken-january/", sourceLabel:"Southbank Centre · Out-Spoken 页面", sort:20270128, timeTags:["jan","evening"] },
+        { kind:"event", name:"The TLS at 125", area:"southbank", areaNote:"Southbank", types:["talk"], budget:"tbc", price:"票价待确认（见 Southbank 页面）",
+          img:"data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="%23ece5d5"/></svg>", imgAlt:"Southbank Centre · Royal Festival Hall 夜景",
+          desc:"《泰晤士报文学副刊》（TLS）125 周年活动，嘉宾包括 Mary Beard、Paul Muldoon、Gwendoline Riley 与 Ben Markovits。",
+          best:"文学评论与经典爱好者", when:"2027年1月30日（日期细节待确认）",
+          why:"这个嘉宾名单本身就是一份阅读清单：古典学、诗歌、小说一次集齐，适合读书会组团去听一场「文学界的年会」。",
+          venue:"Southbank Centre", address:"Southbank Centre, London", mapq:"Southbank Centre, London",
+          source:"https://www.southbankcentre.co.uk/press-release-archive-2026/", sourceLabel:"Southbank Centre · 新闻稿存档",
+          note:"票价与具体时间请在 Southbank Centre 页面确认后再购票。", sort:20270130, timeTags:["jan","weekend"] }
+      ];
+
+      /* ---------------- 渲染 ---------------- */
+      var grid = document.getElementById("grid");
+      var emptyEl = document.getElementById("empty");
+      var countEl = document.getElementById("countline");
+
+      function budgetBadge(it){
+        if(it.budget === "free") return '<span class="badge free">免费</span>';
+        if(it.budget === "paid") return '<span class="badge paid">付费</span>';
+        return '<span class="badge tbc">票价待确认</span>';
+      }
+      function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+      function cardHTML(it){
+        var typeBadges = it.types.map(function(t){ return '<span class="badge">' + TYPE_LABEL[t] + "</span>"; }).join("");
+        var img = it.img ? '<img src="' + it.img + '" alt="' + esc(it.imgAlt) + '" loading="lazy" />' : "";
+        var venueLine = it.kind === "event"
+          ? '<p class="meta">地点：<b>' + esc(it.venue) + "</b> · " + esc(it.areaNote) + "</p>"
+          : '<p class="meta">区域：<b>' + esc(it.areaNote) + "</b></p>";
+        var bestLine = it.kind === "shop"
+          ? '<p class="bestfor">最适合：<b>' + esc(it.best) + "</b></p>"
+          : '<p class="bestfor">适合：<b>' + esc(it.best) + "</b></p>";
+        var noteLine = it.note ? '<p class="note-inline">' + esc(it.note) + "</p>" : "";
+        var srcBtn = it.source ? '<a class="btn src" href="' + it.source + '" target="_blank" rel="noopener">来源 / 订票</a>' : "";
+        return '<article class="card">' + img +
+          '<div class="body">' +
+            '<div class="badges"><span class="badge kind">' + (it.kind === "shop" ? "书店" : "活动") + "</span>" +
+              '<span class="badge">' + AREA_LABEL[it.area] + "</span>" + typeBadges + budgetBadge(it) + "</div>" +
+            "<h3>" + esc(it.name) + "</h3>" +
+            '<p class="when">' + esc(it.when) + " · " + esc(it.price) + "</p>" +
+            venueLine +
+            '<p class="desc">' + esc(it.desc) + "</p>" +
+            bestLine + noteLine +
+            '<p class="addr">' + esc(it.address) + "</p>" +
+            '<div class="whybox"><span class="wt">为什么适合你</span>' + esc(it.why) + "</div>" +
+            '<div class="actions"><a class="btn map" href="' + maps(it.mapq) + '" target="_blank" rel="noopener">Google 地图</a>' + srcBtn + "</div>" +
+          "</div></article>";
+      }
+
+      /* ---------------- 筛选 ---------------- */
+      var state = { kind:"all", area:"all", type:"all", budget:"all", time:"all", q:"", sort:"smart" };
+
+      function matches(it){
+        if(state.kind !== "all" && it.kind !== state.kind) return false;
+        if(state.area !== "all" && it.area !== state.area) return false;
+        if(state.type !== "all" && it.types.indexOf(state.type) === -1) return false;
+        if(state.budget !== "all" && it.budget !== state.budget) return false;
+        if(state.time !== "all"){
+          if(it.kind === "event" && it.timeTags.indexOf(state.time) === -1) return false;
+        }
+        if(state.q){
+          var hay = (it.name + " " + (it.venue||"") + " " + it.areaNote + " " + it.address + " " + it.desc).toLowerCase();
+          if(hay.indexOf(state.q.toLowerCase()) === -1) return false;
+        }
+        return true;
+      }
+
+      function render(){
+        var list = ITEMS.filter(matches);
+        if(state.sort === "date"){ list.sort(function(a,b){ return a.sort - b.sort; }); }
+        else if(state.sort === "name"){ list.sort(function(a,b){ return a.name < b.name ? -1 : 1; }); }
+        else { list.sort(function(a,b){ return a.sort - b.sort; }); }
+        grid.innerHTML = list.map(cardHTML).join("");
+        var shops = list.filter(function(i){ return i.kind === "shop"; }).length;
+        var events = list.length - shops;
+        countEl.innerHTML = "当前共 <strong>" + list.length + "</strong> 个结果（书店 " + shops + " 家 · 活动 " + events + " 场），总库 21 条";
+        emptyEl.classList.toggle("show", list.length === 0);
+      }
+
+      document.querySelectorAll(".chips").forEach(function(group){
+        var key = group.getAttribute("data-group");
+        group.addEventListener("click", function(e){
+          var btn = e.target.closest(".chip");
+          if(!btn) return;
+          group.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+          btn.setAttribute("aria-pressed","true");
+          state[key] = btn.getAttribute("data-value");
+          render();
+        });
+      });
+      document.getElementById("q").addEventListener("input", function(e){ state.q = e.target.value.trim(); render(); });
+      document.getElementById("sort").addEventListener("change", function(e){ state.sort = e.target.value; render(); });
+      document.getElementById("reset").addEventListener("click", function(){
+        state = { kind:"all", area:"all", type:"all", budget:"all", time:"all", q:"", sort:"smart" };
+        document.querySelectorAll(".chips").forEach(function(group){
+          group.querySelectorAll(".chip").forEach(function(c, i){ c.setAttribute("aria-pressed", i === 0 ? "true" : "false"); });
+        });
+        document.getElementById("q").value = "";
+        document.getElementById("sort").value = "smart";
+        render();
+      });
+
+      /* ---------------- 为我推荐 ---------------- */
+      function score(it, p){
+        var s = 0, reasons = [];
+        if(p.type !== "any"){
+          if(it.types.indexOf(p.type) !== -1){ s += 4; reasons.push("正合你想选的「" + TYPE_LABEL[p.type] + "」"); }
+          else if(p.type === "shop" && it.kind === "event"){ s -= 2; }
+        }
+        if(p.area !== "any" && it.area === p.area){ s += 3; reasons.push("就在你选的 " + AREA_LABEL[p.area] + " 一带"); }
+        if(p.budget === "free"){
+          if(it.budget === "free"){ s += 3; reasons.push("免费，不用纠结预算"); }
+          else if(it.budget === "paid"){ s -= 3; }
+        }
+        if(p.budget === "paid" && it.budget === "paid"){ s += 1; reasons.push("付费场次通常名额更稳"); }
+        if(p.time !== "any"){
+          if(it.kind === "shop"){ s += 1; reasons.push("书店随时可去，时间最灵活"); }
+          else if(it.timeTags.indexOf(p.time) !== -1){ s += 3; reasons.push("时间正好对上"); }
+          else { s -= 3; }
+        }
+        if(it.kind === "event" && it.sort >= 20261207 && it.sort <= 20261213){ s += 0.5; }
+        return { item: it, score: s, reasons: reasons };
+      }
+
+      document.getElementById("p-go").addEventListener("click", function(){
+        var p = {
+          type: document.getElementById("p-type").value,
+          area: document.getElementById("p-area").value,
+          budget: document.getElementById("p-budget").value,
+          time: document.getElementById("p-time").value
+        };
+        var ranked = ITEMS.map(function(it){ return score(it, p); })
+          .sort(function(a,b){ return b.score - a.score || a.item.sort - b.item.sort; })
+          .slice(0, 3);
+        var box = document.getElementById("rec-results");
+        box.innerHTML = ranked.map(function(r, i){
+          var it = r.item;
+          var reason = r.reasons.length ? r.reasons.join("；") + "。" : "综合区域、时间和口碑最均衡的一个选择。";
+          return '<div class="rec-card"><span class="rank">推荐 ' + (i + 1) + " · " + (it.kind === "shop" ? "书店" : "活动") + " · " + AREA_LABEL[it.area] + "</span>" +
+            "<h3>" + esc(it.name) + "</h3>" +
+            "<p>" + esc(it.when) + " · " + esc(it.price) + "</p>" +
+            '<p class="why">' + esc(reason) + esc(it.why) + "</p>" +
+            '<a href="' + maps(it.mapq) + '" target="_blank" rel="noopener">在 Google 地图打开</a></div>';
+        }).join("");
+        box.classList.add("show");
+        box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      });
+
+      render();
+    })();
+    </script>
+  </body>
+</html>
